@@ -1,0 +1,43 @@
+{
+  "id": "./",
+  "name": "محاكي إعداد الشبكات المحلية | LAN Network Simulator",
+  "short_name": "LAN Network Simulator",
+  "description": "محاكي تفاعلي متكامل لإعداد الشبكات المحلية LAN وبيئة Windows 11 Pro يعمل دون إنترنت على أجهزة Windows وAndroid وiPhone وiPad.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#050b16",
+  "theme_color": "#0284c7",
+  "dir": "rtl",
+  "lang": "ar",
+  "categories": ["education", "utilities"],
+  "icons": [
+    { "src": "./icons/icon-72.png", "sizes": "72x72", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-96.png", "sizes": "96x96", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-128.png", "sizes": "128x128", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-144.png", "sizes": "144x144", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-152.png", "sizes": "152x152", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-384.png", "sizes": "384x384", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "./icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "./icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    {
+      "name": "وضع التجريب | Practice Mode",
+      "short_name": "Practice",
+      "url": "./index.html?mode=practice",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "وضع الاختبار | Exam Mode",
+      "short_name": "Exam",
+      "url": "./index.html?mode=exam",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

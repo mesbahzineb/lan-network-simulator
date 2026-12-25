@@ -1,0 +1,391 @@
+/* ========================================================================== */
+/* NetLab Pro PWA: Splash Screen, Install/Offline Controls, Pinch-Zoom &      */
+/* Cross-Platform Responsive UI (Windows 7/10/11, Android, iPhone, iPad)      */
+/* ========================================================================== */
+
+html, body {
+  height: 100vh;
+  height: 100dvh;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+}
+
+#main-navbar {
+  flex: 0 0 auto;
+}
+
+.view-container {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto !important;
+}
+
+/* شاشة التشغيل (Splash Screen) */
+#pwa-splash-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999999;
+  background: radial-gradient(circle at 50% 35%, #0e244d 0%, #050b16 78%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px;
+  text-align: center;
+  transition: opacity 0.4s ease, visibility 0.4s ease;
+}
+#pwa-splash-screen.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.pwa-splash-logo {
+  width: 92px;
+  height: 92px;
+  border-radius: 22px;
+  box-shadow: 0 18px 46px rgba(14, 165, 233, 0.45);
+  animation: splashPulse 1.6s ease-in-out infinite alternate;
+}
+@keyframes splashPulse {
+  from { transform: scale(0.97); box-shadow: 0 12px 32px rgba(14, 165, 233, 0.35); }
+  to { transform: scale(1.03); box-shadow: 0 20px 54px rgba(56, 189, 248, 0.65); }
+}
+.pwa-splash-title { font-size: 20px; font-weight: 800; color: #f8fafc; }
+.pwa-splash-sub { font-size: 13px; color: #38bdf8; font-weight: 700; }
+.pwa-splash-author { font-size: 12px; color: #fbbf24; font-weight: 700; }
+.pwa-splash-bar {
+  width: min(260px, 70vw);
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+  margin-top: 6px;
+}
+.pwa-splash-fill {
+  height: 100%;
+  width: 65%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #38bdf8, #4ade80);
+  animation: splashSlide 1.1s ease-in-out infinite alternate;
+}
+@keyframes splashSlide {
+  from { transform: translateX(-35%); }
+  to { transform: translateX(65%); }
+}
+
+/* أزرار وحالة PWA في الشريط العلوي */
+.pwa-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.pwa-status-pill {
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  border: 1px solid rgba(34, 197, 94, 0.45);
+  background: rgba(22, 101, 52, 0.3);
+  color: #86efac;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.pwa-status-pill.offline {
+  border-color: rgba(56, 189, 248, 0.55);
+  background: rgba(14, 165, 233, 0.22);
+  color: #bae6fd;
+}
+.pwa-install-btn {
+  background: linear-gradient(135deg, #16a34a, #059669);
+  color: #fff;
+  border: 1px solid rgba(134, 239, 172, 0.55);
+  padding: 7px 12px;
+  border-radius: 9px;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  display: none;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(22, 163, 74, 0.4);
+}
+.pwa-install-btn:hover { filter: brightness(1.08); }
+.pwa-project-btn {
+  background: rgba(30, 41, 59, 0.9);
+  color: #e2e8f0;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  padding: 7px 10px;
+  border-radius: 9px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.pwa-project-btn:hover { background: rgba(56, 189, 248, 0.2); border-color: #38bdf8; }
+
+/* شريط إشعار تحديث PWA و iOS Add to Home Screen */
+#pwa-update-banner, #pwa-ios-banner {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 98000;
+  background: rgba(15, 23, 42, 0.97);
+  border: 1px solid #38bdf8;
+  border-radius: 14px;
+  padding: 10px 16px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7);
+  display: none;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #f8fafc;
+  max-width: 92vw;
+}
+
+/* طبقة التكبير والتصغير والتحريك باللمس (Pinch-to-Zoom & Pan) */
+#topology-area {
+  touch-action: none;
+}
+#topology-zoom-stage {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+#topology-zoom-controls {
+  position: absolute;
+  bottom: 14px;
+  right: 14px;
+  z-index: 72;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(10, 18, 34, 0.9);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  border-radius: 12px;
+  padding: 5px 7px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+html[dir="ltr"] #topology-zoom-controls { right: auto; left: 14px; }
+.zoom-ctrl-btn {
+  min-width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(30, 41, 59, 0.9);
+  color: #f8fafc;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  padding: 0 8px;
+}
+.zoom-ctrl-btn:hover { background: #0284c7; border-color: #38bdf8; }
+#zoom-percent-badge {
+  font-size: 11px;
+  font-weight: 800;
+  color: #7dd3fc;
+  min-width: 42px;
+  text-align: center;
+  font-family: Consolas, monospace;
+}
+
+/* زر فتح الحاسوب على الأجهزة اللمسية */
+.pc-touch-open-btn {
+  display: none;
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  z-index: 78;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid #7dd3fc;
+  background: #0284c7;
+  color: #fff;
+  font-size: 9.5px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
+}
+@media (hover: none), (pointer: coarse), (max-width: 1024px) {
+  .pc-touch-open-btn { display: inline-flex; align-items: center; gap: 2px; }
+  .net-device .device-delete-btn { opacity: 0.92; transform: scale(1); }
+}
+
+/* ========================================================================== */
+/* التجاوب مع الأجهزة اللوحية والهواتف (iPad, iPhone, Android, Windows)      */
+/* ========================================================================== */
+@media (max-width: 1080px) {
+  #main-navbar {
+    height: auto;
+    min-height: 54px;
+    padding: 8px 12px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .nav-brand-sub { display: none; }
+  .nav-author-card {
+    display: flex !important;
+    padding: 3px 10px;
+    font-size: 11px;
+  }
+  .nav-author-name { font-size: 11px; }
+  .nav-author-school { font-size: 9.5px; }
+}
+
+@media (max-width: 820px) {
+  #main-navbar {
+    padding: 6px 10px;
+    gap: 6px;
+  }
+  .nav-brand-title { font-size: 13px; }
+  .nav-author-card { display: flex !important; flex: 1 1 auto; }
+  .nav-right-controls {
+    width: 100%;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .nav-tab-btn { padding: 6px 10px; font-size: 11.5px; }
+  .pwa-status-pill { font-size: 10px; padding: 4px 8px; }
+  .pwa-project-btn, .pwa-install-btn, .lang-toggle-btn { padding: 6px 9px; font-size: 11px; }
+
+  #view-lan-cisco {
+    flex-direction: column;
+  }
+  #topology-area {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  /* تحويل شريط الأدوات إلى شريط سفلي أفقي سهل اللمس */
+  #sidebar-tools {
+    width: 100% !important;
+    height: 82px !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    padding: 6px 10px !important;
+    gap: 8px !important;
+    border-left: none !important;
+    border-right: none !important;
+    border-top: 1px solid rgba(56, 189, 248, 0.25) !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    flex-shrink: 0 !important;
+  }
+  html[dir="ltr"] #sidebar-tools { border-right: none !important; }
+  .sidebar-section-title { display: none !important; }
+  .cisco-btn {
+    min-width: 74px;
+    width: 74px;
+    min-height: 64px;
+    height: 64px;
+    flex-shrink: 0;
+  }
+
+  /* لوحة وضع التجريب متكيفة على الشاشات الصغيرة */
+  .mode-floating-panel {
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    width: auto !important;
+    max-height: 44%;
+  }
+  html[dir="ltr"] .mode-floating-panel { left: 8px; right: 8px; }
+
+  #exam-hud-bar {
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    padding: 7px 10px;
+  }
+  .exam-checklist-inline {
+    max-width: 100%;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    padding-bottom: 2px;
+  }
+  .exam-task-pill { flex-shrink: 0; }
+  .exam-duration-grid { grid-template-columns: repeat(2, 1fr); }
+
+  #topology-zoom-controls {
+    bottom: 8px;
+    right: 8px;
+  }
+
+  /* بيئة Windows 11 Pro بملء الشاشة على الهاتف واللوحي */
+  .fwin-os-window {
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    border-radius: 0;
+    border: none;
+  }
+  .fwin-aero-window,
+  .fwin-classic-dialog,
+  .fwin-ip-dialog,
+  .fwin-printer-queue-win,
+  .fwin-printer-props-win,
+  .fwin-install-printer-dialog,
+  .fwin-cmd-window,
+  .win7-word-window,
+  .win7-clean-folder-win,
+  .win-modal-props-clean,
+  .win-share-wizard-window,
+  .w11-overlay,
+  .w11-office,
+  #w11-excel-print-panel {
+    left: 2vw !important;
+    right: 2vw !important;
+    top: 8px !important;
+    width: 96vw !important;
+    height: calc(100% - 64px) !important;
+    max-height: calc(100% - 64px) !important;
+    transform: none !important;
+  }
+  .os-settings-layout { flex-direction: column; }
+  .os-settings-nav {
+    width: 100%;
+    flex-direction: row;
+    overflow-x: auto;
+    padding: 8px;
+    border-left: none;
+    border-bottom: 1px solid #dbe3ee;
+    flex-shrink: 0;
+  }
+  .os-settings-nav button { white-space: nowrap; flex-shrink: 0; }
+  .os-settings-brand { display: none; }
+  .w11-tb-search { display: none; }
+  .w11-start-pinned-grid { grid-template-columns: repeat(3, 1fr); }
+  .fwin-net-sidebar { width: 100%; border-left: none; border-bottom: 1px solid #e2e8f0; }
+  #fwin-win-net-center .fwin-win-body { flex-direction: column; overflow-y: auto; }
+  #fwin-win-lan-chat .fwin-win-body { flex-direction: column; }
+  #fwin-win-lan-chat .fwin-win-body > div:first-child { width: 100% !important; max-height: 120px; border-left: none !important; border-bottom: 1px solid #cbd5e1; }
+  .word-print-layout { flex-direction: column; overflow-y: auto; }
+  .word-print-controls { width: 100%; }
+  #w11-excel-print-panel .xp-body { grid-template-columns: 1fr; }
+}
+
+/* وضع الهاتف الأفقي (Landscape) */
+@media (max-height: 520px) and (orientation: landscape) {
+  #main-navbar { padding: 4px 10px; min-height: 44px; }
+  .nav-author-card { display: none !important; }
+  #sidebar-tools { height: 64px !important; padding: 4px 8px !important; }
+  .cisco-btn { min-height: 52px; height: 52px; min-width: 66px; width: 66px; }
+  .mode-floating-panel { max-height: 56%; }
+}
